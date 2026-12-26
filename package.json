@@ -1,0 +1,19 @@
+{
+  "name": "quickbite",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev -w @quickbite/api\" \"npm run dev -w @quickbite/web\"",
+    "build": "npm run build -w @quickbite/shared && npm run build -w @quickbite/api && npm run build -w @quickbite/web",
+    "test": "npm run test -w @quickbite/api",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "db:generate": "npm run db:generate -w @quickbite/api"
+  },
+  "devDependencies": {
+    "concurrently": "^9.0.0"
+  }
+}

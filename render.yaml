@@ -1,0 +1,9 @@
+services:
+  - type: web
+    name: quickbite-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build -w @quickbite/shared && npm run build -w @quickbite/api
+    startCommand: npm run start -w @quickbite/api
+    healthCheckPath: /healthz
+

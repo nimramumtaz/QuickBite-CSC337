@@ -1,0 +1,139 @@
+generator client {
+  provider = "prisma-client-js"
+}
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+enum Role {
+  SUPER_ADMIN
+  RESTAURANT_ADMIN
+  RIDER
+  CUSTOMER
+}
+enum OrderStatus {
+  PLACED
+  ACCEPTED
+  PREPARING
+  RIDER_ASSIGNED
+  PICKED_UP
+  ON_THE_WAY
+  DELIVERED
+  CANCELLED
+}
+model Tenant {
+  id          String       @id @default(cuid())
+  name        String
+  slug        String       @unique
+  memberships Membership[]
+  restaurants Restaurant[]
+  riders      Rider[]
+  orders      Order[]
+  auditLogs   AuditLog[]
+}
+model User {
+  id          String       @id @default(cuid())
+  email       String       @unique
+  name        String
+  role        Role         @default(CUSTOMER)
+  memberships Membership[]
+  rider       Rider?
+  orders      Order[]
+  auditLogs   AuditLog[]
+}
+model Membership {
+  id       String @id @default(cuid())
+  tenantId String
+  userId   String
+  role     Role
+  tenant   Tenant @relation(fields: [tenantId], references: [id])
+  user     User   @relation(fields: [userId], references: [id])
+  @@unique([tenantId, userId])
+  @@index([userId, tenantId])
+}
+model Restaurant {
+  id       String     @id @default(cuid())
+  tenantId String
+  name     String
+  slug     String
+  city     String
+  cuisine  String
+  latitude Float
+  longitude Float
+  tenant   Tenant     @relation(fields: [tenantId], references: [id])
+  menu     MenuItem[]
+  orders   Order[]
+  @@unique([tenantId, slug])
+  @@index([tenantId, city])
+}
+model MenuItem {
+  id           String     @id @default(cuid())
+  restaurantId String
+  name         String
+  pricePaisa   Int
+  available    Boolean    @default(true)
+  restaurant   Restaurant @relation(fields: [restaurantId], references: [id])
+  orderItems   OrderItem[]
+  @@index([restaurantId, available])
+}
+model Rider {
+  id        String  @id @default(cuid())
+  tenantId  String
+  userId    String  @unique
+  latitude  Float?
+  longitude Float?
+  tenant    Tenant  @relation(fields: [tenantId], references: [id])
+  user      User    @relation(fields: [userId], references: [id])
+  orders    Order[]
+  @@index([tenantId])
+}
+model Order {
+  id           String      @id @default(cuid())
+  tenantId     String
+  restaurantId String
+  customerId   String
+  riderId      String?
+  status       OrderStatus @default(PLACED)
+  totalPaisa   Int
+  latitude     Float
+  longitude    Float
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  tenant       Tenant      @relation(fields: [tenantId], references: [id])
+  restaurant   Restaurant  @relation(fields: [restaurantId], references: [id])
+  customer     User        @relation(fields: [customerId], references: [id])
+  rider        Rider?      @relation(fields: [riderId], references: [id])
+  items        OrderItem[]
+  invoice      Invoice?
+  @@index([tenantId, status, createdAt])
+  @@index([customerId, createdAt])
+  @@index([riderId, status])
+}
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  menuItemId     String
+  name           String
+  quantity       Int
+  unitPricePaisa Int
+  order          Order    @relation(fields: [orderId], references: [id])
+  menuItem       MenuItem @relation(fields: [menuItemId], references: [id])
+  @@index([orderId])
+}
+model Invoice {
+  id         String   @id @default(cuid())
+  orderId    String   @unique
+  totalPaisa Int
+  createdAt  DateTime @default(now())
+  order      Order    @relation(fields: [orderId], references: [id])
+}
+model AuditLog {
+  id        String   @id @default(cuid())
+  tenantId  String?
+  userId    String?
+  action    String
+  createdAt DateTime @default(now())
+  tenant    Tenant?  @relation(fields: [tenantId], references: [id])
+  user      User?    @relation(fields: [userId], references: [id])
+  @@index([tenantId, createdAt])
+}
