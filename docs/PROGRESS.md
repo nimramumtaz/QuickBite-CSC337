@@ -20,8 +20,15 @@ Specification and master prompt reviewed. The specification permits Kafka or an 
 - Local production smoke test: passed for health, catalog and rendered page
 
 ### Outstanding
-- GitHub repository and cloud deployments require account sign-in. No public URLs exist yet.
+- GitHub, Render and Vercel deployed. Public API and web were checked successfully on 26 December 2026.
 - PostgreSQL seed and database connection have not been run.
 - Redis and Kafka cloud services have not been provisioned or tested.
 - Later phases remain incomplete.
 - Docker was removed at the user's request.
+### Live Phase 1 deployment
+- Repository: https://github.com/nimramumtaz/QuickBite-CSC337
+- API health: https://quickbite-api-mrz1.onrender.com/healthz — returned status ok
+- Web: https://quickbite-web-omega.vercel.app — displayed both demo kitchens
+- Render Free and Vercel Hobby selected. The website uses the Render API.
+- Render build output reported npm dependency warnings. No security assessment has been performed.
+- The extra Vercel API import was left unsubmitted because the API already runs on Render.

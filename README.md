@@ -43,7 +43,9 @@ Copy apps/api/.env.example to apps/api/.env and supply a PostgreSQL connection s
 
 Vercel Hobby is for personal non-commercial use. Render offers free web services with sleep and usage limits. Neon and Upstash offer capped free plans. Aiven's free Kafka tier is scheduled to retire on 16 January 2027. Check provider terms and limits before creating an account. Do not select paid plans or enter payment details.
 
-The Render blueprint is a starting point. Deployment and public URLs are pending. Set the web project's API_URL to the API's HTTPS origin after deployment.
+Phase 1 web: https://quickbite-web-omega.vercel.app
+Phase 1 API: https://quickbite-api-mrz1.onrender.com/healthz
+The web project uses API_URL to reach the Render API.
 
 ## Provider references
 
