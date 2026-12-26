@@ -8,7 +8,7 @@ import type { Restaurant, MenuItem, DemoOrder, Point, CartLine } from "../../../
 import Providers from "./providers";
 import KitchenPanel from "./kitchen-panel";
 const DeliveryMap = dynamic(() => import("./map"), { ssr: false, loading: () => <div className="map-loading">Loading map…</div> });
-type View = "explore" | "orders" | "kitchen" | "rider" | "tracking";
+type View = "explore" | "orders" | "kitchen" | "admin" | "rider" | "tracking";
 type Cart = { restaurantId: string; lines: CartLine[] };
 const emptyCart: Cart = { restaurantId: "", lines: [] };
 const defaultPin: Point = { lat: 30.0500, lng: 72.3550 };
@@ -42,14 +42,14 @@ function Brand() {
   return <span className="brand-lockup"><span className="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M9 5v8q0 4 4 5v9m-7-22v7q0 5 7 6m3-13v7q0 4-3 6m10-13q-6 5-5 13h5v9" fill="none" stroke="white" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"/></svg></span>QuickBite<span className="brand-dot">.</span></span>;
 }
 function Art({ art, alt, className = "" }: { art: string; alt: string; className?: string }) {
-  return <Image className={className} src={"/art/" + art + ".svg"} alt={alt} width={600} height={500} unoptimized />;
+  return <Image className={className} src={"/food/" + art + ".jpg"} alt={alt} width={600} height={500} unoptimized />;
 }
 function Counter({ value, change }: { value: number; change: (v: number) => void }) {
   return <span className="counter"><button aria-label="Decrease quantity" onClick={() => change(value - 1)}><Icon name="minus" size={15}/></button><b>{value}</b><button aria-label="Increase quantity" onClick={() => change(value + 1)}><Icon name="plus" size={15}/></button></span>;
 }
-function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { initialRestaurants: Restaurant[] | null; socketUrl: string; initialRestaurantId?: string }) {
+function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId, initialView }: { initialRestaurants: Restaurant[] | null; socketUrl: string; initialRestaurantId?: string; initialView?: View }) {
   const client = useQueryClient();
-  const [view, setView] = useState<View>("explore");
+  const [view, setView] = useState<View>(initialView ?? "explore");
   const [selected, setSelected] = useState<string | null>(initialRestaurantId ?? null);
   const [category, setCategory] = useState("All food");
   const [search, setSearch] = useState("");
@@ -84,7 +84,7 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
   useEffect(() => {
     function onBack() {
       const parts = window.location.pathname.split("/");
-      setSelected(parts[1] === "restaurants" ? decodeURIComponent(parts[2] ?? "") || null : null); setView("explore");
+      setSelected(parts[1] === "restaurants" ? decodeURIComponent(parts[2] ?? "") || null : null); setView(parts[1] === "admin" ? "admin" : parts[1] === "rider" ? "rider" : "explore");
       const params = new URLSearchParams(window.location.search);
       setSearch(params.get("q") ?? ""); setCategory(params.get("category") ?? "All food");
     }
@@ -105,7 +105,7 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
   const cartRestaurant = restaurants.find(r => r.id === cart.restaurantId);
   const cartCount = cart.lines.reduce((n, l) => n + l.quantity, 0);
   const cartTotal = cart.lines.reduce((n, l) => n + (cartRestaurant?.menu.find(m => m.id === l.itemId)?.price ?? 0) * l.quantity, 0);
-  const allOrders = useQuery({ queryKey: ["orders"], queryFn: () => api<DemoOrder[]>("orders"), enabled: ["orders", "kitchen", "rider"].includes(view), refetchInterval: 15000 });
+  const allOrders = useQuery({ queryKey: ["orders"], queryFn: () => api<DemoOrder[]>("orders"), enabled: ["orders", "kitchen", "admin", "rider"].includes(view), refetchInterval: 15000 });
   const tracking = useQuery({ queryKey: ["order", trackingId], queryFn: () => api<DemoOrder>("orders/" + trackingId), enabled: view === "tracking" && !!trackingId, refetchInterval: connected ? false : 5000 });
   const place = useMutation({
     mutationFn: () => api<DemoOrder>("orders", { restaurantId: cart.restaurantId, lines: cart.lines, destination: pin }),
@@ -121,7 +121,7 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
     onSuccess(order) { client.setQueryData(["order", order.id], order); client.invalidateQueries({ queryKey: ["orders"] }); setNotice("Order updated."); },
     onError(error: Error) { setNotice(error.message); }
   });
-  function navigate(next: View) { if (window.location.pathname !== "/" || window.location.search) window.history.pushState(null, "", "/"); setView(next); setSelected(null); setCategory("All food"); setSearch(""); setDrawer(null); window.scrollTo({ top: 0, behavior: "smooth" }); }
+  function navigate(next: View) { const path = next === "admin" ? "/admin" : next === "rider" ? "/rider" : "/"; if (window.location.pathname !== path || window.location.search) window.history.pushState(null, "", path); setView(next); setSelected(null); setCategory("All food"); setSearch(""); setDrawer(null); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function showRestaurant(id: string) { window.history.pushState(null, "", "/restaurants/" + encodeURIComponent(id)); setSelected(id); setView("explore"); setCategory("All food"); setSearch(""); window.scrollTo({ top: 0, behavior: "smooth" }); }
   function changeQty(itemId: string, quantity: number) {
     setCart(c => { const lines = c.lines.map(l => l.itemId === itemId ? { ...l, quantity: Math.min(20, quantity) } : l).filter(l => l.quantity > 0);
@@ -143,8 +143,8 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
     <header className="topbar"><div className="nav-inner">
       <button className="brand-button" onClick={() => navigate("explore")} aria-label="QuickBite home"><Brand /></button>
       <nav aria-label="Main navigation" className="main-nav">
-        {([["explore","Explore"],["orders","My orders"],["kitchen","Kitchen demo"],["rider","Rider demo"]] as [View,string][]).map(([key,label]) =>
-          <button key={key} className={view === key || (key === "orders" && view === "tracking") ? "nav-active" : ""} onClick={() => navigate(key)}>{label}</button>)}
+        {(view === "admin" || view === "rider" ? [["explore","Storefront"],["admin","Admin workspace"],["rider","Rider workspace"]] : [["explore","Explore"],["orders","My orders"]] as [View,string][]).map(([key,label]) =>
+          <button key={key} className={view === key || (key === "orders" && view === "tracking") ? "nav-active" : ""} onClick={() => navigate(key as View)}>{label}</button>)}
       </nav>
       <button className="cart-button" onClick={() => setDrawer("cart")}><Icon name="bag" size={19}/> <span>Cart</span><b>{cartCount}</b></button>
     </div></header>
@@ -156,7 +156,7 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
             <p>Discover local kitchens, pick your favourites and follow every delivery from kitchen to doorstep.</p>
             <button className="primary" onClick={() => document.getElementById("dishes")?.scrollIntoView({ behavior: "smooth" })}>Explore the menu <Icon name="arrow" size={19}/></button>
           </div>
-          <div className="hero-art"><span className="hero-orbit orbit-one"/><span className="hero-orbit orbit-two"/><Art art="grill" alt="Illustration of a grilled chicken platter"/>
+          <div className="hero-art"><span className="hero-orbit orbit-one"/><span className="hero-orbit orbit-two"/><Art art="grill" alt="Grilled chicken platter"/>
             <div className="eta-badge"><span><Icon name="bike" size={23}/></span><div><small>LOCAL DELIVERY</small><b>20–35 min</b></div></div>
           </div>
         </section> : <section className="restaurant-head">
@@ -172,26 +172,38 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
         </section>}
         <section className="section" id="dishes"><div className="section-title"><div><span className="eyebrow">{active ? "KITCHEN MENU" : "FRESHLY MADE"}</span><h2>{active ? "Menu" : "Popular dishes"}</h2></div>
           <label className="search"><Icon name="search" size={18}/><input value={search} onChange={e => { setSearch(e.target.value); filterUrl("q", e.target.value); }} placeholder="Search dishes" aria-label="Search dishes"/></label></div>
-          <div className="chips">{["All food","Grills","Rice","Bowls","Wraps"].map(c => <button key={c} className={category === c ? "chip active" : "chip"} onClick={() => { setCategory(c); filterUrl("category", c); }}>{c}</button>)}</div>
+          <div className="chips">{["All food", ...Array.from(new Set(restaurants.flatMap(r => r.menu.map(m => m.category))))].map(c => <button key={c} className={category === c ? "chip active" : "chip"} onClick={() => { setCategory(c); filterUrl("category", c); }}>{c}</button>)}</div>
           <div className="dish-grid">{dishes.map(({ r, item }) => <article className="dish-card" key={r.id + item.id}>
-            <div className={"dish-art art-" + item.art}><Art art={item.art} alt={"Illustration of " + item.name}/></div>
+            <div className={"dish-art art-" + item.art}><Art art={item.art} alt={"Food photograph for " + item.name}/></div>
             <div className="dish-body"><span className="dish-kitchen">{r.name}</span><h3>{item.name}</h3><p>{item.description}</p>
               <div className="dish-bottom"><b>{money(item.price)}</b><button className="add-button" onClick={() => add(r, item)}><Icon name="plus" size={16}/> Add</button></div>
             </div></article>)}</div>
           {!dishes.length && restaurants.length > 0 && <p className="empty">No dishes match this search. Try another category.</p>}
         </section>
       </>}
-      {(view === "orders" || view === "kitchen" || view === "rider") && <section className="section dashboard">
-        <span className="eyebrow">{view === "orders" ? "YOUR ACTIVITY" : "DEMO WORKSPACE"}</span>
-        <h1>{view === "orders" ? "My orders" : view === "kitchen" ? "Kitchen dashboard" : "Rider dashboard"}</h1>
-        <p className="muted">{view === "orders" ? "Orders placed in this browser appear here." : "Shared demonstration controls for the sample delivery workflow."}</p>
+      {(view === "orders" || view === "kitchen" || view === "admin" || view === "rider") && <section className="section dashboard">
+        <span className="eyebrow">{view === "orders" ? "YOUR ACTIVITY" : "OPERATIONS WORKSPACE"}</span>
+        <h1>{view === "orders" ? "My orders" : view === "admin" ? "Admin dashboard" : view === "kitchen" ? "Kitchen dashboard" : "Rider dashboard"}</h1>
+        <p className="muted">{view === "orders" ? "Orders placed in this browser appear here." : "Workspace preview for managing sample operations. This workspace is public and uses temporary data."}</p>
         {allOrders.isLoading && <p>Loading orders…</p>}
         {allOrders.isError && <p className="empty">Could not load orders. <button className="text-button" onClick={() => allOrders.refetch()}>Retry</button></p>}
         {!allOrders.isLoading && !visibleOrders.length && <div className="empty"><Icon name="bag" size={32}/><h2>No orders yet</h2><p>Place a demo order to start the delivery journey.</p><button className="primary" onClick={() => navigate("explore")}>Explore kitchens</button></div>}
+        {view === "admin" && <div className="admin-summary">
+          <div className="stat-grid"><div><small>Total orders</small><b>{allOrders.data?.length ?? 0}</b></div>
+          <div><small>Active deliveries</small><b>{(allOrders.data ?? []).filter(o => !["DELIVERED","CANCELLED"].includes(o.status)).length}</b></div>
+          <div><small>Delivered revenue</small><b>{money((allOrders.data ?? []).filter(o => o.status === "DELIVERED").reduce((n,o) => n + o.total, 0))}</b></div></div>
+          <h2>Kitchen catalog</h2><KitchenPanel restaurants={restaurants} onNotice={setNotice}/>
+          <h2>Order queue</h2>
+        </div>}
+        {view === "rider" && <div className="stat-grid">
+          <div><small>Awaiting pickup</small><b>{(allOrders.data ?? []).filter(o => o.status === "RIDER_ASSIGNED" || o.status === "PICKED_UP").length}</b></div>
+          <div><small>On the way</small><b>{(allOrders.data ?? []).filter(o => o.status === "ON_THE_WAY").length}</b></div>
+          <div><small>Delivered</small><b>{(allOrders.data ?? []).filter(o => o.status === "DELIVERED").length}</b></div>
+        </div>}
         {view === "kitchen" && <KitchenPanel restaurants={restaurants} onNotice={setNotice}/>}<div className="order-list">{visibleOrders.map(o => <article className="order-card" key={o.id}>
           <div><span className="status-pill">{labels[o.status]}</span><h3>{o.restaurantName}</h3><p>{o.lines.map(l => l.quantity + " × " + l.name).join(", ")}</p><b>{money(o.total)}</b></div>
           <div className="order-actions"><button className="outline" onClick={() => track(o.id)}>Track order</button>
-            {view === "kitchen" && !["DELIVERED","CANCELLED","ON_THE_WAY"].includes(o.status) && <button className="primary" disabled={action.isPending} onClick={() => action.mutate({ id: o.id, kind: "advance" })}>Advance status</button>}
+            {(view === "kitchen" || view === "admin") && !["DELIVERED","CANCELLED","ON_THE_WAY"].includes(o.status) && <button className="primary" disabled={action.isPending} onClick={() => action.mutate({ id: o.id, kind: "advance" })}>Advance status</button>}
             {view === "rider" && !["DELIVERED","CANCELLED"].includes(o.status) && <button className="primary" disabled={action.isPending} onClick={() => action.mutate({ id: o.id, kind: "simulate" })}><Icon name="bike"/> Simulate delivery</button>}
           </div></article>)}</div>
       </section>}
@@ -211,7 +223,7 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
         </div></div>}
       </section>}
     </main>
-    <footer className="footer"><div><Brand/><span>Local food, delivered in Vehari.</span></div><small>CSC337 demo · Cash on delivery · Orders are temporary</small></footer>
+    <footer className="footer"><div><Brand/><span>Local food, delivered in Vehari.</span></div>{view !== "admin" && view !== "rider" && <div className="footer-tools"><button onClick={() => navigate("admin")}>Admin workspace</button><button onClick={() => navigate("rider")}>Rider workspace</button></div>}<small>CSC337 demo · Cash on delivery · Orders are temporary</small></footer>
     {drawer && <div className="overlay" onClick={() => setDrawer(null)}><aside className="drawer" role="dialog" aria-modal="true" aria-label={drawer === "cart" ? "Your cart" : "Checkout"} onClick={e => e.stopPropagation()}>
       <div className="drawer-head"><div><span className="eyebrow">{drawer === "cart" ? "YOUR BASKET" : "DELIVERY DETAILS"}</span><h2>{drawer === "cart" ? "Your cart" : "Checkout"}</h2></div><button className="icon-button" aria-label="Close" onClick={() => setDrawer(null)}><Icon name="close"/></button></div>
       {drawer === "cart" ? <>
@@ -236,6 +248,6 @@ function MarketInner({ initialRestaurants, socketUrl, initialRestaurantId }: { i
     {notice && <div className="toast" role="status">{notice}</div>}
   </>;
 }
-export default function Market(props: { initialRestaurants: Restaurant[] | null; socketUrl: string; initialRestaurantId?: string }) {
+export default function Market(props: { initialRestaurants: Restaurant[] | null; socketUrl: string; initialRestaurantId?: string; initialView?: View }) {
   return <Providers><MarketInner {...props}/></Providers>;
 }

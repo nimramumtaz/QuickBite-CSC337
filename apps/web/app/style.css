@@ -14,3 +14,25 @@
 .kitchen-panel{margin:24px 0;padding:22px;background:#fffdf8;border:1px solid var(--line);border-radius:22px}.kitchen-panel select{font:inherit;border:1px solid var(--line);background:#fffdf8;color:var(--ink);padding:9px 12px;border-radius:12px}.stat-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:15px 0 24px}.stat-grid>div{padding:16px;background:#e9efe2;border-radius:15px;display:flex;flex-direction:column;gap:4px}.stat-grid small{color:var(--muted);font-weight:700}.stat-grid b{font-size:clamp(17px,2.5vw,28px);letter-spacing:-.05em}.menu-edit-list{display:grid;gap:8px;margin:12px 0}.menu-editor{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:12px 0;border-bottom:1px solid var(--line)}.menu-editor>div{flex:1;min-width:150px}.menu-editor label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}.menu-editor input[type=number]{width:90px;border:1px solid var(--line);border-radius:8px;padding:6px;background:white;color:var(--ink)}.menu-editor .availability{margin-top:5px}.invoice-link{font-weight:700;color:var(--orange-dark)}
 @media(max-width:560px){.kitchen-panel{padding:14px}.stat-grid{gap:6px}.stat-grid>div{padding:9px}.stat-grid small{font-size:11px}.menu-editor{gap:8px}}
 .kitchen-card{display:block;text-decoration:none}
+/* Food photography and operations workspace */
+.hero{grid-template-columns:1fr 1fr;background:#f6e4d2;min-height:380px}
+.hero:before{background:linear-gradient(115deg,#fff0df,#f0c8a4)}
+.hero-art{overflow:hidden;min-height:100%}
+.hero-art img{width:100%;height:100%;max-width:none;position:absolute;inset:0;object-fit:cover;transform:none;border-radius:0}
+.hero-orbit{display:none}
+.hero-copy{padding-right:24px}
+.eta-badge{right:20px;bottom:20px}
+.kitchen-art img,.dish-art img{width:100%;height:100%;max-width:none;object-fit:cover;transform:none;position:absolute;inset:0}
+.kitchen-art{height:220px}.dish-art{height:190px}
+.rating{z-index:1}
+.restaurant-title img{object-fit:cover;border-radius:18px}
+.admin-summary{background:#fffdf8;border:1px solid var(--line);border-radius:22px;padding:22px;margin:20px 0}
+.admin-summary h2{font-size:24px;letter-spacing:-.04em}
+.admin-summary .kitchen-panel{margin:12px 0 24px;background:#fbf8f1}
+.menu-create{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0;padding:16px;background:#edf1e6;border-radius:14px}
+.menu-create label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:700}
+.menu-create input,.menu-create select{font:inherit;padding:9px;border:1px solid var(--line);border-radius:8px;background:white;min-width:0}
+.menu-create button{justify-self:start}
+.add-menu{margin:12px 0}
+@media(max-width:850px){.hero{min-height:290px}.kitchen-art{height:155px}.dish-art{height:160px}}
+@media(max-width:560px){.hero{grid-template-columns:1fr}.hero-art{height:205px;min-height:0}.hero-art img{width:100%;height:100%;max-height:none;object-fit:cover}.hero-copy{padding-right:22px}.eta-badge{right:10px;bottom:10px}.menu-create{grid-template-columns:1fr}.admin-summary{padding:12px}}.footer-tools{display:flex;gap:8px}.footer-tools button{font-size:13px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--green)}

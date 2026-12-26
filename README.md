@@ -1,6 +1,6 @@
 # QuickBite
 
-QuickBite is a CSC337 food-delivery demonstration for Vehari. Customers can browse two fictional kitchens, add dishes to a cart, choose a map pin, place a cash-on-delivery order and watch a simulated rider move in real time. Kitchen and rider demo views expose the shared workflow.
+QuickBite is a CSC337 food-delivery demonstration for Vehari. Customers can browse 24 dishes across two fictional kitchens, add dishes to a cart, choose a map pin, place a cash-on-delivery order and watch a simulated rider move in real time. The admin and rider workspace previews expose the shared workflow at /admin and /rider. The admin preview includes order totals, order status controls, and menu creation and editing. These previews are public and temporary.
 
 ## Live
 
@@ -53,7 +53,7 @@ The end-to-end suite uses an installed Google Chrome browser and starts the loca
 1. Explore a kitchen and add a dish to the cart.
 2. Continue to checkout and select a sample map pin.
 3. Place the order and open its tracking view.
-4. In Kitchen demo, advance its status. In Rider demo, start a simulated delivery.
+4. In Admin workspace, advance its status. In Rider workspace, start a simulated delivery.
 5. Return to tracking to see the rider move. A PDF invoice becomes available after delivery.
 
 ## Optional integrations
@@ -72,5 +72,7 @@ Use Vercel Hobby for non-commercial coursework and Render Free for the API. Rend
 - https://upstash.com/pricing/redis
 - https://aiven.io/free-tier
 - https://resend.com/pricing
+
+Food photography sources are listed in docs/PHOTO_CREDITS.md.
 
 See docs/PROGRESS.md, docs/RUBRIC.md, docs/DEMO.md and docs/VIVA.md for evidence and outstanding work.

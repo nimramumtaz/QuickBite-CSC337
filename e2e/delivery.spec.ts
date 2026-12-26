@@ -19,10 +19,10 @@ test("kitchen and rider complete an order while customer watches", async ({ page
   await expect(page.getByText("Live updates connected")).toBeVisible();
   const workspace = await context.newPage();
   await workspace.goto("/");
-  await workspace.getByRole("button", { name: "Kitchen demo" }).click();
+  await workspace.getByRole("button", { name: "Admin workspace" }).click();
   await workspace.getByRole("button", { name: "Advance status" }).first().click();
   await expect(page.locator(".status-pill")).toHaveText("Accepted");
-  await workspace.getByRole("button", { name: "Rider demo" }).click();
+  await workspace.getByRole("navigation", { name: "Main navigation" }).getByRole("button", { name: "Rider workspace" }).click();
   await workspace.getByRole("button", { name: "Simulate delivery" }).first().click();
   await expect(page.locator(".status-pill")).toHaveText("On the way");
   await expect(page.locator(".status-pill")).toHaveText("Delivered", { timeout: 35000 });

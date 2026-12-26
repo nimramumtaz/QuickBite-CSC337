@@ -13,6 +13,32 @@ async function post(path: string, body: unknown) {
   if (!response.ok || result.errors) throw new Error(result.error?.message ?? result.errors?.[0]?.message ?? "Request failed.");
   return result;
 }
+const categories = ["Grills","Rice","Bowls","Wraps","Curries","Snacks","Pizza","Burgers","Pasta","Salads","Soups"];
+const photos = ["grill","rice","wrap","bowl","bbq","curry","pizza","burger","samosa","salad","pasta","tacos","masala","curry2","snack","biryani"];
+function AddMenuItem({ restaurantId, onNotice }: { restaurantId: string; onNotice: (s: string) => void }) {
+  const client = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const save = useMutation({
+    mutationFn: (values: Record<string, string>) => post("restaurants/" + restaurantId + "/menu", { ...values, price: Number(values.price) }),
+    onSuccess() { client.invalidateQueries({ queryKey: ["catalog"] }); setOpen(false); onNotice("Menu item added."); },
+    onError(error: Error) { onNotice(error.message); }
+  });
+  return <div className="add-menu">
+    <button className="outline" onClick={() => setOpen(!open)}>{open ? "Close form" : "+ Add menu item"}</button>
+    {open && <form className="menu-create" onSubmit={e => {
+      e.preventDefault();
+      const values = Object.fromEntries(new FormData(e.currentTarget).entries()) as Record<string, string>;
+      save.mutate(values);
+    }}>
+      <label>Dish name<input name="name" required maxLength={80}/></label>
+      <label>Description<input name="description" required maxLength={200}/></label>
+      <label>Price (Rs)<input name="price" type="number" min="1" max="100000" required/></label>
+      <label>Category<select name="category">{categories.map(c => <option key={c}>{c}</option>)}</select></label>
+      <label>Photo<select name="art">{photos.map(p => <option key={p}>{p}</option>)}</select></label>
+      <button className="primary" disabled={save.isPending}>Add item</button>
+    </form>}
+  </div>;
+}
 function MenuEditor({ restaurantId, item, onNotice }: { restaurantId: string; item: MenuItem; onNotice: (s: string) => void }) {
   const client = useQueryClient();
   const form = useForm<FormValues>({ resolver: zodResolver(formSchema), defaultValues: { price: item.price, available: item.available !== false } });
@@ -46,6 +72,7 @@ export default function KitchenPanel({ restaurants, onNotice }: { restaurants: R
     </div>
     {stats.isError && <p role="alert">Statistics could not be loaded.</p>}
     <h3>Menu management</h3>
+    <AddMenuItem key={restaurant.id} restaurantId={restaurant.id} onNotice={onNotice}/>
     <div className="menu-edit-list">{restaurant.menu.map(item => <MenuEditor key={restaurant.id + item.id} restaurantId={restaurant.id} item={item} onNotice={onNotice}/>)}</div>
     <p className="muted">Changes apply to this temporary demo catalog.</p>
   </div>;
