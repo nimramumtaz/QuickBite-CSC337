@@ -11,9 +11,11 @@
     "build": "npm run build -w @quickbite/shared && npm run build -w @quickbite/api && npm run build -w @quickbite/web",
     "test": "npm run test -w @quickbite/api",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "db:generate": "npm run db:generate -w @quickbite/api"
+    "db:generate": "npm run db:generate -w @quickbite/api",
+    "e2e": "playwright test"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.1",
     "concurrently": "^9.0.0"
   }
 }

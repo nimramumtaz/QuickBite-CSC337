@@ -6,7 +6,7 @@ export default async function Home() {
   let restaurants: Restaurant[] | null = null;
   try {
     const response = await fetch(apiUrl + "/api/v1/restaurants", { cache: "no-store" });
-    if (response.ok) restaurants = (await response.json()).data as Restaurant[];
+    if (response.ok) { const body = await response.json(); if (Array.isArray(body.data) && body.data.every((r: Restaurant) => Array.isArray(r.menu))) restaurants = body.data as Restaurant[]; }
   } catch { /* The interface shows an unavailable state. */ }
   return <Market initialRestaurants={restaurants} socketUrl={apiUrl} />;
 }

@@ -43,7 +43,10 @@ Open http://localhost:3000. The API runs on port 4000. Copy the example environm
 npm test
 npm run typecheck
 npm run build
+npm run e2e
 ```
+
+The end-to-end suite uses an installed Google Chrome browser and starts the local API and web servers on ports 4000 and 3000.
 
 ## Demo flow
 

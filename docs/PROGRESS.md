@@ -23,5 +23,5 @@ The API has a layered route/service/domain/repository structure. The current rep
 - Private accounts, authentication and tenant isolation remain unfinished.
 - PostgreSQL persistence, Neon seed verification, real GPS and production-grade rider assignment remain unfinished.
 - Hosted Redis, Aiven Kafka and Resend require user-owned accounts and configuration.
-- Playwright end-to-end tests and measured EXPLAIN ANALYZE evidence remain pending.
+- Two Playwright end-to-end flows passed locally using installed Chrome. Measured EXPLAIN ANALYZE evidence remains pending.
 - Orders, menu changes, invoices and event deduplication are temporary in demo mode.

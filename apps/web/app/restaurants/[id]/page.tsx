@@ -17,7 +17,7 @@ export default async function RestaurantPage({ params }: { params: Promise<{ id:
   let restaurants: Restaurant[] = demoRestaurants;
   try {
     const response = await fetch(apiUrl + "/api/v1/restaurants", { next: { revalidate: 60 } });
-    if (response.ok) restaurants = (await response.json()).data as Restaurant[];
+    if (response.ok) { const body = await response.json(); if (Array.isArray(body.data) && body.data.every((r: Restaurant) => Array.isArray(r.menu))) restaurants = body.data as Restaurant[]; }
   } catch { /* The bundled demonstration catalog is available during builds. */ }
   return <Market initialRestaurants={restaurants} socketUrl={apiUrl} initialRestaurantId={id}/>;
 }

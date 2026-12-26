@@ -10,5 +10,5 @@
 | Security and identity | No implementation | No demo | Pending |
 | Redis and events | apps/api/src/infrastructure | Inspect cache and event consumer logs | Memory mode only verified |
 | Frontend | apps/web/app | Browse, checkout, track | Local browser checked |
-| Testing and deployment | apps/api/src/*.test.ts, CI workflow | Run npm test and build | Partial, E2E pending |
+| Testing and deployment | apps/api/src/*.test.ts, CI workflow | Run npm test and build | API and two E2E flows passed locally |
 | Database performance | apps/api/prisma/schema.prisma | Collect real query plans after connecting PostgreSQL | Pending |
