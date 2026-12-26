@@ -1,0 +1,155 @@
+{
+  "numTotalTestSuites": 8,
+  "numPassedTestSuites": 8,
+  "numFailedTestSuites": 0,
+  "numPendingTestSuites": 0,
+  "numTotalTests": 8,
+  "numPassedTests": 8,
+  "numFailedTests": 0,
+  "numPendingTests": 0,
+  "numTodoTests": 0,
+  "snapshot": {
+    "added": 0,
+    "failure": false,
+    "filesAdded": 0,
+    "filesRemoved": 0,
+    "filesRemovedList": [],
+    "filesUnmatched": 0,
+    "filesUpdated": 0,
+    "matched": 0,
+    "total": 0,
+    "unchecked": 0,
+    "uncheckedKeysByFile": [],
+    "unmatched": 0,
+    "updated": 0,
+    "didUpdate": false
+  },
+  "startTime": 1798283839843,
+  "success": true,
+  "testResults": [
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "Phase 1 API"
+          ],
+          "fullName": "Phase 1 API reports process health",
+          "status": "passed",
+          "title": "reports process health",
+          "duration": 31.05749999999989,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "Phase 1 API"
+          ],
+          "fullName": "Phase 1 API lists the two demo restaurants",
+          "status": "passed",
+          "title": "lists the two demo restaurants",
+          "duration": 12.218800000000101,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1798283844059,
+      "endTime": 1798283844102.2188,
+      "status": "passed",
+      "message": "",
+      "name": "./apps/api/src/app.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "demo integrations"
+          ],
+          "fullName": "demo integrations updates a menu and refreshes the catalog cache",
+          "status": "passed",
+          "title": "updates a menu and refreshes the catalog cache",
+          "duration": 121.33340000000044,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "demo integrations"
+          ],
+          "fullName": "demo integrations exposes dashboard statistics and a delivered invoice",
+          "status": "passed",
+          "title": "exposes dashboard statistics and a delivered invoice",
+          "duration": 73.90830000000005,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1798283842487,
+      "endTime": 1798283842681.9082,
+      "status": "passed",
+      "message": "",
+      "name": "./apps/api/src/integrations.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "menu management"
+          ],
+          "fullName": "menu management adds a menu item and makes it available in the catalog",
+          "status": "passed",
+          "title": "adds a menu item and makes it available in the catalog",
+          "duration": 110.2464,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "menu management"
+          ],
+          "fullName": "menu management rejects an incomplete menu item",
+          "status": "passed",
+          "title": "rejects an incomplete menu item",
+          "duration": 9.478900000000067,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1798283842415,
+      "endTime": 1798283842534.479,
+      "status": "passed",
+      "message": "",
+      "name": "./apps/api/src/menu.test.ts"
+    },
+    {
+      "assertionResults": [
+        {
+          "ancestorTitles": [
+            "demo orders"
+          ],
+          "fullName": "demo orders places an order with server-calculated totals and advances it",
+          "status": "passed",
+          "title": "places an order with server-calculated totals and advances it",
+          "duration": 168.29259999999977,
+          "failureMessages": [],
+          "meta": {}
+        },
+        {
+          "ancestorTitles": [
+            "demo orders"
+          ],
+          "fullName": "demo orders rejects an item outside the selected restaurant menu",
+          "status": "passed",
+          "title": "rejects an item outside the selected restaurant menu",
+          "duration": 14.44479999999976,
+          "failureMessages": [],
+          "meta": {}
+        }
+      ],
+      "startTime": 1798283842432,
+      "endTime": 1798283842614.4448,
+      "status": "passed",
+      "message": "",
+      "name": "./apps/api/src/orders.test.ts"
+    }
+  ]
+}

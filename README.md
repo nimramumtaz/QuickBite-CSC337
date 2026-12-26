@@ -75,4 +75,6 @@ Use Vercel Hobby for non-commercial coursework and Render Free for the API. Rend
 
 Food photography sources are listed in docs/PHOTO_CREDITS.md.
 
+Functional test evidence is available in [docs/TEST_REPORT.md](docs/TEST_REPORT.md) and [the visual report](docs/evidence/index.html).
+
 See docs/PROGRESS.md, docs/RUBRIC.md, docs/DEMO.md and docs/VIVA.md for evidence and outstanding work.
