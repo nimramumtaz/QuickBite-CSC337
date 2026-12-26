@@ -1,23 +1,35 @@
 # QuickBite
 
-A CSC337 food delivery SaaS project. Phase 1 provides a Next.js catalog page, an Express API, shared types, a Prisma data model and CI.
+QuickBite is a CSC337 food-delivery demonstration for Vehari. Customers can browse two fictional kitchens, add dishes to a cart, choose a map pin, place a cash-on-delivery order and watch a simulated rider move in real time. Kitchen and rider demo views expose the shared workflow.
+
+## Live
+
+- [Web application](https://quickbite-web-omega.vercel.app)
+- [API health](https://quickbite-api-mrz1.onrender.com/healthz)
+- [Swagger UI](https://quickbite-api-mrz1.onrender.com/docs)
+- [GitHub repository](https://github.com/nimramumtaz/QuickBite-CSC337)
 
 ## Architecture
 
 ```mermaid
 flowchart LR
-  Web[Next.js web] --> API[Express API]
-  API -. planned .-> PG[(PostgreSQL)]
-  API -. planned .-> Redis[(Redis)]
-  API -. planned .-> Kafka[Apache Kafka]
-  Shared[Shared types] --> API
+  Web[Next.js web] -->|HTTP proxy| API[Express routes]
+  API --> Services[Application services]
+  Services --> Domain[Order domain]
+  Services --> Repos[Demo repositories]
+  Services --> Cache[Catalog cache]
+  Cache -. optional .-> Redis[(Redis)]
+  API <-->|Socket.IO| Web
+  Services --> Bus[Event bus]
+  Bus -. optional .-> Kafka[Kafka adapter]
+  Bus --> Consumer[Invoice and event consumer]
 ```
 
-The current catalog uses two fictional in-memory restaurants. The database, cache and broker are planned integrations. No cloud resources have been provisioned.
+The running demo uses in-memory orders and catalog changes. Restarting the API clears them. It is intended for fictional sample data only. Authentication, tenant access enforcement, durable PostgreSQL integration and real GPS are unfinished. The Prisma schema and seed are preliminary.
 
-## Run locally without containers
+## Local setup without containers
 
-Install Node.js 22 or newer and npm, then run from this directory.
+Use Node.js 22 or newer and npm.
 
 ```sh
 npm ci
@@ -25,9 +37,7 @@ npm run build -w @quickbite/shared
 npm run dev
 ```
 
-Open http://localhost:3000. The API listens on http://localhost:4000 and exposes /healthz and /api/v1/restaurants.
-
-## Verify
+Open http://localhost:3000. The API runs on port 4000. Copy the example environment files when you need to override settings.
 
 ```sh
 npm test
@@ -35,24 +45,29 @@ npm run typecheck
 npm run build
 ```
 
-## Database
+## Demo flow
 
-Copy apps/api/.env.example to apps/api/.env and supply a PostgreSQL connection string from your own free Neon project. Run `npm run db:generate`, then `npm run db:push -w @quickbite/api` for the development database only. The schema is preliminary. After pushing the schema, run `npm run db:seed -w @quickbite/api` to populate the development database. The seed has not been verified against a live database.
+1. Explore a kitchen and add a dish to the cart.
+2. Continue to checkout and select a sample map pin.
+3. Place the order and open its tracking view.
+4. In Kitchen demo, advance its status. In Rider demo, start a simulated delivery.
+5. Return to tracking to see the rider move. A PDF invoice becomes available after delivery.
 
-## Hosting
+## Optional integrations
 
-Vercel Hobby is for personal non-commercial use. Render offers free web services with sleep and usage limits. Neon and Upstash offer capped free plans. Aiven's free Kafka tier is scheduled to retire on 16 January 2027. Check provider terms and limits before creating an account. Do not select paid plans or enter payment details.
+The catalog uses a 60-second memory cache by default. REDIS_URL enables Redis catalog caching and short-lived demo location records. KAFKA_BROKERS selects the Kafka adapter; the default is an in-process event bus. The current Kafka connection has only been built for local broker use and has not been verified against Aiven. Optional Resend email requires RESEND_API_KEY, RESEND_FROM and DEMO_EMAIL_TO. No email is sent without all three.
 
-Phase 1 web: https://quickbite-web-omega.vercel.app
-Phase 1 API: https://quickbite-api-mrz1.onrender.com/healthz
-The web project uses API_URL to reach the Render API.
+The Prisma schema can generate a client with `npm run db:generate`. Database persistence is not connected to the running demo. The seed has not been run against a hosted database.
 
-## Provider references
+## Hosting and cost
+
+Use Vercel Hobby for non-commercial coursework and Render Free for the API. Render may take around a minute to wake. Neon and Upstash offer capped free plans. Aiven announced retirement of its Kafka free tier on 16 January 2027. Check limits before provisioning. Resend Free lists 3,000 emails per month and 100 per day. Do not select paid plans.
 
 - https://vercel.com/docs/plans/hobby
 - https://render.com/docs/free
 - https://neon.com/pricing
 - https://upstash.com/pricing/redis
 - https://aiven.io/free-tier
+- https://resend.com/pricing
 
-See docs/PROGRESS.md for verification and remaining work.
+See docs/PROGRESS.md, docs/RUBRIC.md, docs/DEMO.md and docs/VIVA.md for evidence and outstanding work.

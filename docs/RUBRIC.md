@@ -1,10 +1,14 @@
 # Rubric evidence
 
-| Specification area | Evidence so far | Demonstration | Status |
+| Area | Evidence | Demonstration | Status |
 |---|---|---|---|
-| Enterprise architecture and multi-tenancy | apps/api/src/routes, services, repositories and prisma/schema.prisma | Trace catalog request and inspect model relations | Partial, tenant isolation and measured query plans pending |
-| REST, real-time, Swagger, secondary protocol | apps/api/src/app.ts | GET /api/v1/restaurants | Partial, remaining endpoints pending |
-| Security and authentication | None | No demonstration yet | Pending |
-| Redis and Kafka | Configuration placeholders and architecture diagram in README | No runtime demonstration yet | Pending |
-| Next.js frontend | apps/web/app | Open home page | Partial |
-| Testing, logging and deployment | apps/api/src/app.test.ts, .github/workflows/ci.yml, render.yaml | Run local tests | Partial, cloud deployment pending |
+| Architecture | apps/api/src/routes, services, domain, repositories | Trace order placement | Partial |
+| Tenant model | apps/api/prisma/schema.prisma | Inspect tenant relations and indexes | Partial, no enforced isolation |
+| REST and Swagger | apps/api/src/openapi.ts, app.ts | Open /docs and call a demo endpoint | Implemented for demo |
+| Real time | apps/api/src/server.ts, order-service.ts | Simulate a delivery and watch tracking | Local browser checked |
+| GraphQL | apps/api/src/routes/statistics.ts | View kitchen statistics | Local API test passed |
+| Security and identity | No implementation | No demo | Pending |
+| Redis and events | apps/api/src/infrastructure | Inspect cache and event consumer logs | Memory mode only verified |
+| Frontend | apps/web/app | Browse, checkout, track | Local browser checked |
+| Testing and deployment | apps/api/src/*.test.ts, CI workflow | Run npm test and build | Partial, E2E pending |
+| Database performance | apps/api/prisma/schema.prisma | Collect real query plans after connecting PostgreSQL | Pending |

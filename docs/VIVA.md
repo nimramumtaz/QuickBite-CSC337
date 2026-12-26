@@ -1,13 +1,19 @@
-# QuickBite Viva Notes
+# Viva notes in Roman Urdu
 
-## Phase 1
+**Order ka flow kya hai?** Customer menu se item add karta hai. Cart ke baad map pin select hoti hai aur API order banati hai. Price server menu se calculate hoti hai.
 
-**Monorepo kya hai?** Ek repository mein web, API aur shared package hain. Shared types se dono services ke data ka format consistent rehta hai.
+**Code kahan hai?** Route apps/api/src/routes/orders.ts mein hai. Business rules domain/orders.ts mein hain. Order service state aur simulation chalati hai. Demo repository memory mein orders rakhti hai.
 
-**Request ka flow kya hai?** Home page API se restaurants mangta hai. API ka route service ko call karta hai aur service repository se list leti hai. Abhi repository demo data return karti hai.
+**Live tracking kaise hoti hai?** Socket.IO status aur rider point browser ko bhejta hai. Simulation har second point ko kitchen se destination ki taraf move karti hai.
 
-**Prisma ka role kya hai?** Schema database ke models aur relations define karta hai. Prisma client schema se generate hota hai. Abhi API database se connected nahi hai.
+**Map kaise banta hai?** Leaflet map render karta hai aur OpenStreetMap tiles use hoti hain. Checkout par click se pin move hoti hai.
 
-**Index kyun hai?** Database ko tenant aur status ke hisaab se orders dhoondhne mein composite index madad kar sakta hai. Actual performance ko EXPLAIN ANALYZE se measure karna baqi hai.
+**Kitchen dashboard kya karta hai?** Menu price aur availability edit hoti hai. GraphQL se order count, delivered count aur revenue milta hai.
 
-**Practice** Shared demo restaurant ka naam change karo, phir API test aur page dobara check karo.
+**Cache kaise chalti hai?** Pehle catalog cache dekhi jati hai. Miss par repository se data aata hai. Menu update par cache clear hoti hai. Default memory mode hai.
+
+**Invoice kaise banta hai?** Delivered event consumer ko milta hai. PDFKit invoice banata hai aur tracking page par download link nazar aata hai.
+
+**Kya data permanent hai?** Abhi demo memory mein hai. API restart se orders clear ho sakte hain. PostgreSQL persistence aur private accounts pending hain.
+
+**Practice** Ek dish ki price Kitchen demo mein change karo. Phir menu aur cart mein nayi price check karo.

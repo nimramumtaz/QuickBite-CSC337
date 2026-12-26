@@ -1,11 +1,12 @@
-# Demo preparation
+# Demo walkthrough
 
-Phase 1 draft. This is a local walkthrough until cloud deployment is verified.
+1. Before the viva, open the Render API health URL. Free instances may take about a minute to wake.
+2. Open the web app, choose a kitchen and add a dish.
+3. In the cart, continue to checkout. Choose a sample pin and place the order.
+4. Open Kitchen demo and advance the order. Open Rider demo and start simulation.
+5. Return to My orders and track the order. Watch the rider move, then download the PDF invoice.
+6. Open Swagger at /docs and show the REST endpoints. Show GraphQL statistics in Kitchen demo.
+7. Run npm test and explain the results.
+8. If the network fails, run the local setup from README and use the same sample flow.
 
-1. Start the API and web app using the README commands.
-2. Open the catalog and explain the Next.js to Express request.
-3. Open /healthz and /api/v1/restaurants.
-4. Run npm test and explain the two API checks.
-5. Show the Prisma schema and explain its relationships.
-
-For the live version, open the Render API URL before the viva. A free service can take about a minute to wake after 15 minutes of inactivity. Keep a local copy and screenshots of verified results for network interruptions.
+This walkthrough covers the working demo. Private account flows, hosted integrations and database measurements remain pending.
